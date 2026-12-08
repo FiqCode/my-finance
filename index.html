@@ -1,1 +1,141 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b10">
+<title>My Finance</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b10;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:24px 18px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin:15px 0 28px}
+h1{font-size:25px;margin:0}
+small{color:#92949b}
+.gold{color:#d6b66c}
+.card{background:#171a22;border:1px solid #292d36;border-radius:20px;padding:22px;margin-bottom:18px}
+.balance{font-size:32px;font-weight:750;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.amount{font-size:18px;font-weight:700;margin-top:10px}
+.green{color:#64c99a}.red{color:#e58b8b}
+h3{font-size:16px;margin:25px 0 14px}
+button{border:0;border-radius:13px;padding:14px;background:#d6b66c;color:#111;font-weight:700;font-size:15px;width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid #292d36}
+.row:last-child{border:0}
+input,select{width:100%;padding:14px;margin:7px 0 14px;background:#242832;color:white;border:1px solid #383e49;border-radius:10px;font-size:16px}
+#form{display:none}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <small>PERSONAL FINANCE</small>
+  <h1>My <span class="gold">Finance.</span></h1>
+ </div>
+ <span class="gold">◆</span>
+</header>
+
+<div class="card">
+ <small>TOTAL SALDO</small>
+ <div class="balance" id="balance">Rp 0</div>
+ <small>Saldo berdasarkan transaksi tercatat</small>
+</div>
+
+<div class="grid">
+ <div class="card">
+  <small>PEMASUKAN</small>
+  <div class="amount green" id="income">Rp 0</div>
+ </div>
+ <div class="card">
+  <small>PENGELUARAN</small>
+  <div class="amount red" id="expense">Rp 0</div>
+ </div>
+</div>
+
+<h3>Tambah transaksi</h3>
+<button onclick="toggleForm()">+ Tambah transaksi</button>
+
+<div class="card" id="form" style="margin-top:15px">
+ <small>JENIS TRANSAKSI</small>
+ <select id="type">
+  <option value="income">Pemasukan</option>
+  <option value="expense">Pengeluaran</option>
+ </select>
+ <small>NAMA TRANSAKSI</small>
+ <input id="title" placeholder="Contoh: Gaji">
+ <small>KATEGORI</small>
+ <select id="category">
+  <option>Makanan</option>
+  <option>Transportasi</option>
+  <option>Belanja</option>
+  <option>Tagihan</option>
+  <option>Gaji</option>
+  <option>Bisnis</option>
+  <option>Investasi</option>
+  <option>Lainnya</option>
+ </select>
+ <small>JUMLAH RUPIAH</small>
+ <input id="amount" type="number" placeholder="Contoh: 500000">
+ <button onclick="save()">Simpan transaksi</button>
+</div>
+
+<h3>Riwayat transaksi</h3>
+<div class="card" id="history">
+ <small>Belum ada transaksi.</small>
+</div>
+
+<script>
+let data=JSON.parse(localStorage.getItem("myfinance")||"[]");
+const money=n=>"Rp "+Math.abs(n).toLocaleString("id-ID");
+function render(){
+ let inc=data.filter(x=>x.type==="income").reduce((a,b)=>a+b.amount,0);
+ let exp=data.filter(x=>x.type==="expense").reduce((a,b)=>a+b.amount,0);
+ document.getElementById("balance").textContent=money(inc-exp);
+ document.getElementById("income").textContent=money(inc);
+ document.getElementById("expense").textContent=money(exp);
+ let h=document.getElementById("history");
+ h.innerHTML=data.length?"":"<small>Belum ada transaksi.</small>";
+ [...data].reverse().forEach((x,i)=>{
+ let div=document.createElement("div");
+ div.className="row";
+ let left=document.createElement("div");
+ let name=document.createElement("b");
+ name.textContent=x.title;
+ let sub=document.createElement("small");
+ sub.style.display="block";
+ sub.textContent=x.category;
+ left.append(name,sub);
+ let right=document.createElement("span");
+ right.className=x.type==="income"?"green":"red";
+ right.textContent=(x.type==="income"?"+":"-")+money(x.amount);
+ div.append(left,right);
+ h.append(div);
+ });
+ localStorage.setItem("myfinance",JSON.stringify(data));
+}
+function toggleForm(){
+ let f=document.getElementById("form");
+ f.style.display=f.style.display==="block"?"none":"block";
+}
+function save(){
+ let title=document.getElementById("title").value.trim();
+ let amount=Number(document.getElementById("amount").value);
+ if(!title||!Number.isSafeInteger(amount)||amount<=0){
+ alert("Isi nama dan jumlah transaksi dengan benar.");
+ return;
+ }
+ data.push({
+ title,
+ amount,
+ type:document.getElementById("type").value,
+ category:document.getElementById("category").value
+ });
+ document.getElementById("title").value="";
+ document.getElementById("amount").value="";
+ toggleForm();
+ render();
+}
+render();
+</script>
+</body>
+</html>
